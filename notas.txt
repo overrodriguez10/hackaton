@@ -1,0 +1,152 @@
+public api key 
+sb_publishable_KHhLl13aN-BGQPE-uMhPRQ_OE7cI9Um
+
+secret key 
+sb_secret_BB_BGIz78kGee-nBfellew_V4HoLLsY
+
+url del proyecto
+https://mouxspiyblxwzeqyfmdt.supabase.co
+
+proyect id 
+mouxspiyblxwzeqyfmdt
+
+proyect name 
+tuwaa
+
+anion public key 
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1vdXhzcGl5Ymx4d3plcXlmbWR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2MjE5NzQsImV4cCI6MjA4NTE5Nzk3NH0.sq5MbPuJSuf4tUAxhZgmoNFXF24nmqAARNc8A_tamvw
+
+
+
+registro de usuario por roles 
+    - vendedor ------------------------
+    monta sus productos y servicios 
+    ademas de gestionar sus ventas
+    - comprador -----------------------
+    realiza compras de productos y servicios
+    realizar quejas y reclamos 
+    calificar productos y servicios
+    manejar el agente de recomendaciones 
+    - admin ---------------------------
+    gestiona los usuarios y los productos y servicios
+        
+registro de productos y servicios 
+    - titulo
+    - descripcion
+    - imagen
+    - categoria 
+       transporte | alojamiento | producto | servicio 
+   
+   
+    -- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+
+
+
+He actualizado la base de datos de Supabase con el modelo de negocio de Tuwaa (Tierra Bomba). Ahora necesito esquematizar las funcionalidades en Angular:
+Modelos de Datos (core/models): Crea las interfaces para Service, Combo, TripPlan y Review basadas en las nuevas tablas de Supabase.
+Funcionalidades para VENDEDORES:
+Crea un servicio SellerService que permita:
+Publicar un nuevo servicio (Transporte, Hospedaje, etc.).
+Crear un Combo seleccionando servicios ya publicados y asignando un precio especial.
+Ver una lista de 'Pedidos' o 'Interesados' basados en los plan_items que incluyan sus servicios.
+Funcionalidades para COMPRADORES:
+Crea un servicio BuyerService que permita:
+Buscar servicios por categoría.
+Armar Plan: Un método para añadir servicios (sean de un vendedor o de varios) a un TripPlan.
+Gestionar su itinerario (ver total acumulado, quitar servicios).
+Feedback: Un componente para publicar reseñas y reclamos marcando si es por 'Precio' o 'Atención'.
+Vistas Rápidas:
+En el BuyerDashboard, muestra un catálogo de servicios.
+En el SellerDashboard, muestra un resumen de sus servicios activos y sus ventas.
+Por ahora, enfócate en la lógica de los servicios de Angular (.service.ts) y los modelos, antes de pasar a los componentes visuales.  aca mi esquema de base de datos   -- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.categories (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  icon text,
+  CONSTRAINT categories_pkey PRIMARY KEY (id)
+);
+CREATE TABLE public.combo_items (
+  combo_id uuid NOT NULL,
+  service_id uuid NOT NULL,
+  CONSTRAINT combo_items_pkey PRIMARY KEY (combo_id, service_id),
+  CONSTRAINT combo_items_combo_id_fkey FOREIGN KEY (combo_id) REFERENCES public.combos(id),
+  CONSTRAINT combo_items_service_id_fkey FOREIGN KEY (service_id) REFERENCES public.services(id)
+);
+CREATE TABLE public.combos (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  seller_id uuid NOT NULL,
+  name text NOT NULL,
+  description text,
+  discounted_price numeric NOT NULL,
+  is_active boolean DEFAULT true,
+  CONSTRAINT combos_pkey PRIMARY KEY (id),
+  CONSTRAINT combos_seller_id_fkey FOREIGN KEY (seller_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.plan_items (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  plan_id uuid,
+  service_id uuid,
+  combo_id uuid,
+  quantity integer DEFAULT 1,
+  unit_price numeric,
+  seller_id uuid,
+  CONSTRAINT plan_items_pkey PRIMARY KEY (id),
+  CONSTRAINT plan_items_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES public.trip_plans(id),
+  CONSTRAINT plan_items_service_id_fkey FOREIGN KEY (service_id) REFERENCES public.services(id),
+  CONSTRAINT plan_items_combo_id_fkey FOREIGN KEY (combo_id) REFERENCES public.combos(id),
+  CONSTRAINT plan_items_seller_id_fkey FOREIGN KEY (seller_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.profiles (
+  id uuid NOT NULL,
+  updated_at timestamp with time zone,
+  full_name text,
+  avatar_url text,
+  role USER-DEFINED DEFAULT 'buyer'::user_role,
+  email text,
+  CONSTRAINT profiles_pkey PRIMARY KEY (id),
+  CONSTRAINT profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id)
+);
+CREATE TABLE public.reviews (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  buyer_id uuid,
+  seller_id uuid,
+  service_id uuid,
+  rating integer CHECK (rating >= 1 AND rating <= 5),
+  comment text,
+  is_complaint boolean DEFAULT false,
+  complaint_type text,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT reviews_pkey PRIMARY KEY (id),
+  CONSTRAINT reviews_buyer_id_fkey FOREIGN KEY (buyer_id) REFERENCES public.profiles(id),
+  CONSTRAINT reviews_seller_id_fkey FOREIGN KEY (seller_id) REFERENCES public.profiles(id),
+  CONSTRAINT reviews_service_id_fkey FOREIGN KEY (service_id) REFERENCES public.services(id)
+);
+CREATE TABLE public.services (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  seller_id uuid NOT NULL,
+  category_id uuid,
+  name text NOT NULL,
+  description text,
+  price numeric NOT NULL,
+  image_urls ARRAY,
+  is_active boolean DEFAULT true,
+  stock_info text,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT services_pkey PRIMARY KEY (id),
+  CONSTRAINT services_seller_id_fkey FOREIGN KEY (seller_id) REFERENCES public.profiles(id),
+  CONSTRAINT services_category_id_fkey FOREIGN KEY (category_id) REFERENCES public.categories(id)
+);
+CREATE TABLE public.trip_plans (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  buyer_id uuid NOT NULL,
+  name text DEFAULT 'Mi viaje a Tierra Bomba'::text,
+  status text DEFAULT 'draft'::text,
+  total_price numeric DEFAULT 0,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT trip_plans_pkey PRIMARY KEY (id),
+  CONSTRAINT trip_plans_buyer_id_fkey FOREIGN KEY (buyer_id) REFERENCES public.profiles(id)
+)

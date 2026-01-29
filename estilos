@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketConnect - Panel de Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        :root {
+            --primary-blue: #2563eb;
+            --secondary-blue: #1e40af;
+        }
+        body { font-family: 'Inter', sans-serif; overflow: hidden; }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .sidebar-item { transition: all 0.2s ease; cursor: pointer; }
+        .sidebar-item:hover { background: rgba(37, 99, 235, 0.1); color: var(--primary-blue); }
+        .sidebar-active { background: var(--primary-blue) !important; color: white !important; }
+
+        /* Scroll personalizado */
+        .content-area { height: 100vh; overflow-y: auto; scroll-behavior: smooth; }
+
+        .search-focus:focus-within { border-color: var(--primary-blue); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+        .feature-card { transition: all 0.3s ease; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+
+        /* Estilos de botones azules personalizados */
+        .btn-primary { background-color: var(--primary-blue); transition: background-color 0.2s; }
+        .btn-primary:hover { background-color: var(--secondary-blue); }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- 1. PANTALLA DE SELECCIÓN -->
+    <div id="landing-screen" class="fixed inset-0 z-[200] bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 flex items-center justify-center p-4 transition-opacity duration-500">
+        <div class="max-w-4xl w-full text-center">
+            <div class="mb-12 fade-in">
+                <div class="inline-block bg-white/10 p-5 rounded-[2.5rem] mb-6 backdrop-blur-xl border border-white/20">
+                    <i class="fas fa-shopping-cart text-white text-6xl"></i>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-black text-white mb-4 tracking-tighter">MarketConnect</h1>
+                <p class="text-blue-100 text-xl max-w-2xl mx-auto font-light">La plataforma azul para tu comercio inteligente.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 fade-in" style="animation-delay: 0.2s;">
+                <button onclick="goToAuth('buyer')" class="group bg-white/95 backdrop-blur-sm p-10 rounded-[3rem] shadow-2xl hover:scale-[1.02] transition-all text-left border border-white">
+                    <div class="bg-blue-100 w-16 h-16 rounded-3xl flex items-center justify-center text-blue-600 mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all">
+                        <i class="fas fa-user-tag text-3xl"></i>
+                    </div>
+                    <h2 class="text-3xl font-black text-slate-900 mb-2 tracking-tight">Comprar</h2>
+                    <p class="text-slate-500 leading-relaxed text-lg font-medium">Encuentra productos únicos de emprendedores locales.</p>
+                </button>
+
+                <button onclick="goToAuth('seller')" class="group bg-white/95 backdrop-blur-sm p-10 rounded-[3rem] shadow-2xl hover:scale-[1.02] transition-all text-left border border-white">
+                    <div class="bg-blue-50 w-16 h-16 rounded-3xl flex items-center justify-center text-blue-700 mb-6 group-hover:bg-blue-700 group-hover:text-white transition-all">
+                        <i class="fas fa-store text-3xl"></i>
+                    </div>
+                    <h2 class="text-3xl font-black text-slate-900 mb-2 tracking-tight">Vender</h2>
+                    <p class="text-slate-500 leading-relaxed text-lg font-medium">Escala tu negocio con herramientas de gestión avanzada.</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. PANTALLA DE AUTENTICACIÓN -->
+    <div id="auth-screen" class="hidden fixed inset-0 z-[150] bg-slate-50 flex items-center justify-center p-4">
+        <div class="max-w-md w-full">
+            <div class="bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-slate-100">
+                <div class="flex border-b border-slate-50">
+                    <button onclick="toggleAuthMode('login')" id="tab-login" class="flex-1 py-6 text-xs font-black uppercase tracking-widest text-blue-600 border-b-2 border-blue-600">Login</button>
+                    <button onclick="toggleAuthMode('register')" id="tab-register" class="flex-1 py-6 text-xs font-black uppercase tracking-widest text-slate-400 border-b-2 border-transparent">Registro</button>
+                </div>
+
+                <div class="p-10">
+                    <div class="text-center mb-10">
+                        <h2 id="auth-title" class="text-3xl font-black text-slate-900 tracking-tight">Bienvenido</h2>
+                        <p class="text-slate-400 mt-2 text-sm font-medium uppercase tracking-tighter">Accediendo como <span id="selected-role-text" class="text-blue-600"></span></p>
+                    </div>
+
+                    <form onsubmit="handleAuth(event)" class="space-y-5 text-left">
+                        <div id="name-field" class="hidden">
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 ml-1">Nombre Full</label>
+                            <input type="text" placeholder="Tu Nombre" class="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 ml-1">Email</label>
+                            <input type="email" placeholder="usuario@market.com" required class="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 ml-1">Password</label>
+                            <input type="password" placeholder="••••••••" required class="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 outline-none">
+                        </div>
+                        <button type="submit" class="w-full btn-primary text-white py-5 rounded-2xl font-black shadow-xl active:scale-[0.98]">
+                            CONTINUAR
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ESTRUCTURA PRINCIPAL -->
+    <div id="app-container" class="hidden flex h-screen overflow-hidden">
+
+        <!-- SIDEBAR IZQUIERDA -->
+        <aside class="w-80 bg-white border-r border-slate-100 flex flex-col h-full shadow-lg">
+            <div class="p-8 pb-6 text-center border-b border-slate-50">
+                <div class="relative inline-block mb-4">
+                    <div id="user-photo" class="w-24 h-24 rounded-[2rem] bg-blue-600 mx-auto flex items-center justify-center text-white text-3xl font-black shadow-xl border-4 border-white overflow-hidden">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-full h-full object-cover">
+                    </div>
+                    <div id="role-status-dot" class="absolute bottom-1 right-1 w-6 h-6 bg-green-500 border-4 border-white rounded-full"></div>
+                </div>
+                <h3 id="user-name" class="text-xl font-black text-slate-900 tracking-tight">Carlos Mendoza</h3>
+                <span id="user-role-badge" class="inline-block mt-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-blue-100 text-blue-700 uppercase tracking-widest">Comprador</span>
+            </div>
+
+            <nav class="flex-1 p-6 space-y-2 overflow-y-auto">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 ml-4">Servicios e Interfaz</p>
+                <div id="functions-container" class="space-y-1"></div>
+            </nav>
+
+            <div class="p-6 mt-auto border-t border-slate-50 space-y-2">
+                <button class="sidebar-item w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-slate-600 font-bold text-sm">
+                    <i class="fas fa-cog"></i> Configuración
+                </button>
+                <button onclick="location.reload()" class="w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-rose-500 font-bold text-sm hover:bg-rose-50 transition-colors">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="flex-1 content-area bg-slate-50/50 relative p-10">
+            <!-- VISTA COMPRADOR -->
+            <div id="view-buyer" class="hidden fade-in">
+                <div class="max-w-6xl mx-auto">
+                    <!-- Buscador -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+                        <div class="flex-1">
+                            <h1 class="text-4xl font-black text-slate-900 tracking-tighter mb-2">Explorar todo</h1>
+                            <p class="text-slate-500 text-lg">Tu ecosistema comercial en color azul.</p>
+                        </div>
+                        <div class="flex-1 max-w-md">
+                            <div class="search-focus flex items-center bg-white border border-slate-200 rounded-[2rem] px-6 py-4 shadow-sm transition-all">
+                                <i class="fas fa-search text-slate-400 mr-4"></i>
+                                <input type="text" placeholder="Buscar servicios o productos..." class="bg-transparent border-none outline-none w-full text-slate-700 font-medium placeholder:text-slate-400">
+                                <button class="ml-4 btn-primary text-white w-10 h-10 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-arrow-right text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NUEVA SECCIÓN: Servicios del Sistema (Recursos Visuales) -->
+                    <section class="mb-16">
+                        <div class="flex items-center gap-3 mb-8">
+                            <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <h2 class="text-2xl font-black text-slate-900 tracking-tight">Nuestros Servicios</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <!-- Servicio 1 -->
+                            <div class="feature-card bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm text-center">
+                                <div class="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-rocket text-3xl text-blue-600"></i>
+                                </div>
+                                <h4 class="font-black text-xl text-slate-900 mb-2">Gestión Ágil</h4>
+                                <p class="text-slate-500 text-sm">Controla tus compras y ventas con tecnología de punta.</p>
+                            </div>
+                            <!-- Servicio 2 -->
+                            <div class="feature-card bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm text-center">
+                                <div class="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-truck-loading text-3xl text-blue-600"></i>
+                                </div>
+                                <h4 class="font-black text-xl text-slate-900 mb-2">Logística Real</h4>
+                                <p class="text-slate-500 text-sm">Seguimiento en tiempo real para cada uno de tus envíos.</p>
+                            </div>
+                            <!-- Servicio 3 -->
+                            <div class="feature-card bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm text-center">
+                                <div class="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-shield-alt text-3xl text-blue-600"></i>
+                                </div>
+                                <h4 class="font-black text-xl text-slate-900 mb-2">Seguridad 3D</h4>
+                                <p class="text-slate-500 text-sm">Tus datos y transacciones protegidos con cifrado total.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Sección: Más Visitados (Ahora al final) -->
+                    <section class="mb-16">
+                        <div class="flex items-center justify-between mb-8">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center">
+                                    <i class="fas fa-crown"></i>
+                                </div>
+                                <h2 class="text-2xl font-black text-slate-900 tracking-tight">Más visitados y recomendados</h2>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- Lugar 1 -->
+                            <div class="feature-card bg-white rounded-[2.5rem] overflow-hidden border border-slate-100 shadow-sm flex flex-col">
+                                <div class="h-40 relative">
+                                    <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500" class="w-full h-full object-cover">
+                                    <div class="absolute top-4 right-4 bg-white/95 backdrop-blur px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+                                        <i class="fas fa-star text-blue-600 text-xs"></i>
+                                        <span class="text-xs font-black text-slate-900">4.9</span>
+                                    </div>
+                                </div>
+                                <div class="p-6">
+                                    <h4 class="font-black text-lg text-slate-900 mb-1">Central Café Azul</h4>
+                                    <p class="text-slate-400 text-xs font-medium mb-4"><i class="fas fa-map-marker-alt mr-1"></i> Distrito Financiero</p>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex -space-x-2">
+                                            <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/100?u=11"></div>
+                                            <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/100?u=22"></div>
+                                        </div>
+                                        <span class="text-[10px] font-black text-blue-600 uppercase tracking-widest">+15k Visitas</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Lugar 2 -->
+                            <div class="feature-card bg-white rounded-[2.5rem] overflow-hidden border border-slate-100 shadow-sm flex flex-col">
+                                <div class="h-40 relative">
+                                    <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=500" class="w-full h-full object-cover">
+                                    <div class="absolute top-4 right-4 bg-white/95 backdrop-blur px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+                                        <i class="fas fa-star text-blue-600 text-xs"></i>
+                                        <span class="text-xs font-black text-slate-900">4.8</span>
+                                    </div>
+                                </div>
+                                <div class="p-6">
+                                    <h4 class="font-black text-lg text-slate-900 mb-1">Blue Urban Hub</h4>
+                                    <p class="text-slate-400 text-xs font-medium mb-4"><i class="fas fa-map-marker-alt mr-1"></i> Avenida Principal</p>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex -space-x-2">
+                                            <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/100?u=33"></div>
+                                            <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/100?u=44"></div>
+                                        </div>
+                                        <span class="text-[10px] font-black text-blue-600 uppercase tracking-widest">+10k Visitas</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Lugar 3 -->
+                            <div class="feature-card bg-white rounded-[2.5rem] overflow-hidden border border-slate-100 shadow-sm flex flex-col">
+                                <div class="h-40 relative">
+                                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=500" class="w-full h-full object-cover">
+                                    <div class="absolute top-4 right-4 bg-white/95 backdrop-blur px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+                                        <i class="fas fa-star text-blue-600 text-xs"></i>
+                                        <span class="text-xs font-black text-slate-900">4.7</span>
+                                    </div>
+                                </div>
+                                <div class="p-6">
+                                    <h4 class="font-black text-lg text-slate-900 mb-1">Oceanic Wellness</h4>
+                                    <p class="text-slate-400 text-xs font-medium mb-4"><i class="fas fa-map-marker-alt mr-1"></i> Costa Azul</p>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex -space-x-2">
+                                            <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/100?u=55"></div>
+                                            <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/100?u=66"></div>
+                                        </div>
+                                        <span class="text-[10px] font-black text-blue-600 uppercase tracking-widest">+8k Visitas</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- VISTA VENDEDOR -->
+            <div id="view-seller" class="hidden fade-in">
+                <div class="max-w-5xl">
+                    <div class="flex justify-between items-center mb-10">
+                        <div>
+                            <h1 class="text-4xl font-black text-slate-900 tracking-tighter">Panel de Vendedor</h1>
+                            <p class="text-slate-500">Gestión avanzada de tu inventario azul.</p>
+                        </div>
+                        <button class="btn-primary text-white px-8 py-4 rounded-2xl font-black shadow-lg">
+                            + CREAR PRODUCTO
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                            <h5 class="text-[10px] font-black text-slate-400 uppercase mb-4 tracking-widest">Ventas Blue</h5>
+                            <p class="text-5xl font-black text-blue-600">$4,500</p>
+                        </div>
+                        <div class="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                            <h5 class="text-[10px] font-black text-slate-400 uppercase mb-4 tracking-widest">Órdenes Activas</h5>
+                            <p class="text-5xl font-black text-slate-900">28</p>
+                        </div>
+                        <div class="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                            <h5 class="text-[10px] font-black text-slate-400 uppercase mb-4 tracking-widest">Satisfacción</h5>
+                            <p class="text-5xl font-black text-blue-600">98%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-10 right-10 bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl opacity-0 translate-y-10 transition-all z-[500] font-bold">
+        Operación exitosa
+    </div>
+
+    <script>
+        let currentRole = 'buyer';
+
+        const buyerMenu = [
+            { icon: 'fa-search', label: 'Explorar Todo' },
+            { icon: 'fa-heart', label: 'Favoritos Blue' },
+            { icon: 'fa-shopping-basket', label: 'Mis Compras' },
+            { icon: 'fa-tags', label: 'Ofertas' },
+            { icon: 'fa-briefcase', label: 'Modo Vendedor' }
+        ];
+
+        const sellerMenu = [
+            { icon: 'fa-chart-line', label: 'Dashboard Azul' },
+            { icon: 'fa-boxes', label: 'Inventario' },
+            { icon: 'fa-shipping-fast', label: 'Despachos' },
+            { icon: 'fa-wallet', label: 'Ganancias' },
+            { icon: 'fa-headset', label: 'Soporte' }
+        ];
+
+        function goToAuth(role) {
+            currentRole = role;
+            const screen = document.getElementById('landing-screen');
+            screen.style.opacity = '0';
+            setTimeout(() => {
+                screen.classList.add('hidden');
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('selected-role-text').innerText = role === 'buyer' ? 'Comprador' : 'Vendedor';
+            }, 300);
+        }
+
+        function toggleAuthMode(mode) {
+            const isReg = mode === 'register';
+            document.getElementById('name-field').classList.toggle('hidden', !isReg);
+            document.getElementById('tab-register').classList.toggle('text-blue-600', isReg);
+            document.getElementById('tab-register').classList.toggle('border-blue-600', isReg);
+            document.getElementById('tab-login').classList.toggle('text-blue-600', !isReg);
+            document.getElementById('tab-login').classList.toggle('border-blue-600', !isReg);
+        }
+
+        function handleAuth(event) {
+            event.preventDefault();
+            const btn = event.target.querySelector('button');
+            btn.innerText = "ACCEDIENDO...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+                setupSidebar();
+                showToast('Bienvenido a su Panel Azul');
+            }, 800);
+        }
+
+        function setupSidebar() {
+            const badge = document.getElementById('user-role-badge');
+            const photo = document.getElementById('user-photo');
+            const menuContainer = document.getElementById('functions-container');
+            const currentMenu = currentRole === 'buyer' ? buyerMenu : sellerMenu;
+
+            menuContainer.innerHTML = '';
+
+            if(currentRole === 'seller') {
+                badge.innerText = 'Vendedor Pro';
+                badge.className = "inline-block mt-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-blue-100 text-blue-700";
+                document.getElementById('view-seller').classList.remove('hidden');
+                photo.querySelector('img').src = "https://api.dicebear.com/7.x/avataaars/svg?seed=Nala";
+            } else {
+                badge.innerText = 'Comprador';
+                badge.className = "inline-block mt-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-blue-50 text-blue-600";
+                document.getElementById('view-buyer').classList.remove('hidden');
+            }
+
+            currentMenu.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = `sidebar-item w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-slate-600 font-bold text-sm ${index === 0 ? 'sidebar-active' : ''}`;
+                div.innerHTML = `<i class="fas ${item.icon} w-5 text-center"></i> ${item.label}`;
+                menuContainer.appendChild(div);
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0', 'translate-y-10');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-10');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
