@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TUWAAA - Tierra Bomba Directo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+
+        :root {
+            --primary-blue: #0047ff;
+            --primary-green: #00df81;
+            --dark-bg: #0a0f1d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f8fafc;
+        }
+
+        .bg-gradient-custom {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #0096ff 50%, var(--primary-green) 100%);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, var(--primary-blue), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -5px rgba(0, 71, 255, 0.3);
+        }
+
+        #loader {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .section-scroll {
+            height: 100vh;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+        }
+
+        .snap-section {
+            scroll-snap-align: start;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-900">
+
+    <!-- Cargador del Sistema -->
+    <div id="loader">
+        <div class="flex flex-col items-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-600 mb-4"></div>
+            <p class="font-black text-blue-600 tracking-tighter uppercase">Conectando con Tierra Bomba...</p>
+        </div>
+    </div>
+
+    <!-- 1. LANDING PAGE (VISTA INICIAL) -->
+    <div id="landing-page" class="relative overflow-hidden">
+        <!-- Navbar Minimalista -->
+        <nav class="fixed top-0 w-full z-[100] px-8 py-6 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-gradient-custom rounded-xl flex items-center justify-center text-white shadow-lg">
+                    <i class="fas fa-anchor"></i>
+                </div>
+                <span class="text-2xl font-black tracking-tighter text-slate-900">TUWAAA</span>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="window.showAuthScreen()" class="px-6 py-2.5 bg-white shadow-xl rounded-full font-black text-xs uppercase tracking-widest text-blue-600 border border-slate-100 hover:bg-slate-50 transition-all">
+                    Acceder
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex items-center pt-20 px-8 relative">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="z-10">
+                    <span class="inline-block px-4 py-2 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mb-6">
+                        Exclusivo para Tierra Bomba
+                    </span>
+                    <h1 class="text-7xl lg:text-8xl font-black tracking-tighter leading-none mb-8">
+                        Turismo <br><span class="text-gradient">Sin Filtros.</span>
+                    </h1>
+                    <p class="text-xl text-slate-500 font-medium max-w-lg mb-10 leading-relaxed">
+                        Conecta directamente con los nativos de la isla. Sin intermediarios, sin sobrecostos.
+                        Toda la magia de Tierra Bomba en tus manos.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="window.goToAuth('buyer')" class="px-10 py-5 bg-gradient-custom text-white rounded-[2rem] font-black uppercase tracking-widest text-sm btn-hover">
+                            Explorar Servicios
+                        </button>
+                        <button onclick="window.goToAuth('seller')" class="px-10 py-5 bg-white border-2 border-slate-100 text-slate-900 rounded-[2rem] font-black uppercase tracking-widest text-sm btn-hover">
+                            Soy del Pueblo
+                        </button>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute -top-20 -right-20 w-96 h-96 bg-blue-400/20 rounded-full blur-[100px]"></div>
+                    <div class="absolute -bottom-20 -left-20 w-96 h-96 bg-green-400/20 rounded-full blur-[100px]"></div>
+                    <div class="relative bg-white p-4 rounded-[4rem] shadow-2xl rotate-3">
+                        <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&q=80&w=800" class="rounded-[3.5rem] w-full h-[500px] object-cover" alt="Tierra Bomba">
+                        <div class="absolute -left-10 bottom-20 glass-card p-6 rounded-3xl shadow-xl flex items-center gap-4 animate-bounce">
+                            <div class="w-12 h-12 bg-green-500 rounded-2xl flex items-center justify-center text-white">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-slate-400 uppercase">Precio Directo</p>
+                                <p class="font-black text-slate-900">Ahorro del 40%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Problema y Solución -->
+        <section class="py-32 bg-slate-900 text-white px-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-20">
+                    <div>
+                        <h2 class="text-4xl font-black mb-8 leading-tight">¿Por qué <br><span class="text-blue-500 underline decoration-green-500">TUWAAA</span>?</h2>
+                        <div class="space-y-8">
+                            <div class="flex gap-6">
+                                <div class="text-rose-500 text-2xl font-black">01</div>
+                                <p class="text-slate-400 text-lg">Los intermediarios se quedan con hasta el 60% del valor de los servicios locales.</p>
+                            </div>
+                            <div class="flex gap-6">
+                                <div class="text-rose-500 text-2xl font-black">02</div>
+                                <p class="text-slate-400 text-lg">El turista paga de más por servicios que el nativo vende a precio justo.</p>
+                            </div>
+                            <div class="flex gap-6">
+                                <div class="text-rose-500 text-2xl font-black">03</div>
+                                <p class="text-slate-400 text-lg">No existía una plataforma confiable... hasta hoy.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-custom p-1 rounded-[3rem]">
+                        <div class="bg-slate-900 h-full w-full rounded-[2.8rem] p-12">
+                            <h3 class="text-3xl font-black mb-6">Nuestra Revolución</h3>
+                            <p class="text-slate-300 leading-relaxed mb-8">
+                                Empoderamos a la comunidad de Tierra Bomba. Solo los habitantes verificados pueden vender. El 100% de lo que pagas va al bolsillo del emprendedor local.
+                            </p>
+                            <ul class="space-y-4">
+                                <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i> Pagos sin comisiones abusivas</li>
+                                <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i> Perfiles reales de nativos</li>
+                                <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i> Reservas en tiempo real</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 2. PANTALLA DE SELECCIÓN (ORIGINAL) -->
+    <div id="selection-screen" class="hidden fixed inset-0 z-[200] bg-gradient-custom flex items-center justify-center p-4 transition-opacity duration-500">
+        <!-- Reutilizamos el contenido previo -->
+        <div class="max-w-4xl w-full text-center">
+            <div class="mb-12">
+                <div class="inline-block bg-white/20 p-6 rounded-[2.5rem] mb-6 backdrop-blur-2xl border border-white/30 shadow-2xl">
+                    <i class="fas fa-bolt text-white text-6xl"></i>
+                </div>
+                <h1 class="text-6xl md:text-9xl font-black text-white mb-4 tracking-tighter">TUWAAA</h1>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <button onclick="window.goToAuth('buyer')" class="group bg-white p-10 rounded-[3rem] shadow-2xl hover:scale-[1.05] transition-all text-left">
+                    <h2 class="text-3xl font-black text-slate-900 mb-2">Comprar</h2>
+                    <p class="text-slate-500 font-medium">Turismo directo y local.</p>
+                </button>
+                <button onclick="window.goToAuth('seller')" class="group bg-white p-10 rounded-[3rem] shadow-2xl hover:scale-[1.05] transition-all text-left">
+                    <h2 class="text-3xl font-black text-slate-900 mb-2">Vender</h2>
+                    <p class="text-slate-500 font-medium">Soy nativo de Tierra Bomba.</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. PANTALLA DE AUTENTICACIÓN -->
+    <div id="auth-screen" class="hidden fixed inset-0 z-[150] bg-slate-50 flex items-center justify-center p-4">
+        <div class="max-w-md w-full">
+            <div class="bg-white rounded-[3.5rem] shadow-2xl overflow-hidden border border-slate-100 p-10">
+                <button onclick="window.hideAuthScreen()" class="mb-6 text-slate-400 hover:text-slate-900 transition-all font-black uppercase text-[10px] tracking-widest">
+                    <i class="fas fa-arrow-left mr-2"></i> Volver
+                </button>
+                <div class="text-center mb-8">
+                    <h2 id="auth-title" class="text-4xl font-black text-slate-900 tracking-tighter">Acceso TUWAAA</h2>
+                    <div class="h-1 w-12 bg-green-500 mx-auto mt-2 rounded-full"></div>
+                </div>
+                <form id="auth-form" class="space-y-4">
+                    <div id="name-field" class="hidden">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-1 ml-4">Nombre</label>
+                        <input type="text" id="auth-name" class="w-full px-6 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 rounded-2xl outline-none transition-all font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-1 ml-4">Email</label>
+                        <input type="email" id="auth-email" required class="w-full px-6 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 rounded-2xl outline-none transition-all font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-1 ml-4">Password</label>
+                        <input type="password" id="auth-password" required class="w-full px-6 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 rounded-2xl outline-none transition-all font-medium">
+                    </div>
+                    <button type="submit" class="w-full px-10 py-5 bg-gradient-custom text-white rounded-[2rem] font-black shadow-xl mt-6 uppercase tracking-widest text-sm btn-hover">
+                        Iniciar Conexión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. APP DASHBOARD -->
+    <div id="app-container" class="hidden flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-80 bg-white border-r border-slate-100 flex flex-col h-full shadow-2xl z-50">
+            <div class="p-10 pb-8 text-center">
+                <h2 class="text-3xl font-black text-gradient tracking-tighter mb-6">TUWAAA</h2>
+                <div id="user-photo" class="w-24 h-24 rounded-[2.5rem] bg-gradient-custom mx-auto flex items-center justify-center p-1 shadow-xl mb-4">
+                    <div class="bg-white w-full h-full rounded-[2.2rem] overflow-hidden">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <h3 id="display-user-name" class="text-2xl font-black text-slate-900 tracking-tighter">Usuario</h3>
+                <span id="user-role-badge" class="inline-block mt-2 px-4 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest bg-blue-50 text-blue-600">Comprador</span>
+            </div>
+            <nav id="functions-container" class="flex-1 px-6 space-y-2 overflow-y-auto"></nav>
+            <div class="p-8">
+                <button onclick="window.signOut()" class="w-full py-4 text-rose-500 font-black text-xs uppercase tracking-widest hover:bg-rose-50 rounded-2xl border border-rose-100">
+                    Cerrar Sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- Contenido Dinámico -->
+        <main class="flex-1 overflow-y-auto p-12 bg-slate-50">
+            <!-- Vista Comprador -->
+            <div id="view-buyer" class="hidden">
+                <h1 class="text-5xl font-black mb-8">Explora <span class="text-gradient">Tierra Bomba</span></h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-[3rem] shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=400" class="w-full h-48 object-cover rounded-3xl mb-6">
+                        <h4 class="font-black text-2xl mb-2">Tour de Manglares</h4>
+                        <p class="text-slate-500 mb-4">Directo de: Juancho N.</p>
+                        <button class="px-6 py-3 bg-blue-600 text-white rounded-full font-black text-[10px] uppercase tracking-widest">Reservar $40k</button>
+                    </div>
+                    <div class="bg-white p-8 rounded-[3rem] shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?w=400" class="w-full h-48 object-cover rounded-3xl mb-6">
+                        <h4 class="font-black text-2xl mb-2">Almuerzo Nativo</h4>
+                        <p class="text-slate-500 mb-4">Directo de: Doña Rosa</p>
+                        <button class="px-6 py-3 bg-blue-600 text-white rounded-full font-black text-[10px] uppercase tracking-widest">Reservar $25k</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Vista Vendedor -->
+            <div id="view-seller" class="hidden">
+                <h1 class="text-5xl font-black mb-8">Mi Negocio <span class="text-gradient">Local</span></h1>
+                <div class="bg-white p-12 rounded-[4rem] shadow-sm text-center">
+                    <i class="fas fa-store text-6xl text-blue-100 mb-6"></i>
+                    <h3 class="text-2xl font-black mb-4">Aún no tienes servicios activos</h3>
+                    <button class="px-10 py-5 bg-gradient-custom text-white rounded-full font-black uppercase tracking-widest">Publicar Mi Primer Servicio</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-10 right-10 bg-slate-900 text-white px-10 py-5 rounded-[2rem] shadow-3xl opacity-0 translate-y-10 transition-all z-[500] font-black text-xs uppercase tracking-widest">
+        Acción completada
+    </div>
+
+    <script>
+        // --- ESTADO GLOBAL ---
+        let currentRole = 'buyer';
+        let supabaseClient = null;
+
+        // --- FUNCIONES GLOBALES ---
+        window.showLoader = function(show) {
+            document.getElementById('loader').style.display = show ? 'flex' : 'none';
+        };
+
+        window.showToast = function(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.replace('opacity-0', 'opacity-100');
+            toast.classList.replace('translate-y-10', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.replace('opacity-100', 'opacity-0');
+                toast.classList.replace('translate-y-0', 'translate-y-10');
+            }, 3000);
+        };
+
+        window.goToAuth = function(role) {
+            currentRole = role;
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        };
+
+        window.showAuthScreen = function() {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        };
+
+        window.hideAuthScreen = function() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('landing-page').classList.remove('hidden');
+        };
+
+        window.toggleAuthMode = function(mode) {
+            const isReg = mode === 'register';
+            document.getElementById('name-field').classList.toggle('hidden', !isReg);
+        };
+
+        window.completeLogin = function(userName) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-container').classList.remove('hidden');
+            document.getElementById('display-user-name').innerText = userName;
+            window.setupSidebar();
+            window.showLoader(false);
+            window.showToast('Bienvenido a Tierra Bomba');
+        };
+
+        window.setupSidebar = function() {
+            const badge = document.getElementById('user-role-badge');
+            const menuContainer = document.getElementById('functions-container');
+            const isSeller = currentRole === 'seller';
+
+            badge.innerText = isSeller ? 'Nativo Autorizado' : 'Turista';
+            badge.className = isSeller ? "inline-block mt-2 px-4 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest bg-green-50 text-green-600" : "inline-block mt-2 px-4 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest bg-blue-50 text-blue-600";
+
+            document.getElementById('view-seller').classList.toggle('hidden', !isSeller);
+            document.getElementById('view-buyer').classList.toggle('hidden', isSeller);
+
+            const menu = isSeller
+                ? [{icon: 'fa-chart-pie', label: 'Mis Ventas'}, {icon: 'fa-plus', label: 'Nuevo Servicio'}, {icon: 'fa-comments', label: 'Mensajes'}]
+                : [{icon: 'fa-search', label: 'Buscador'}, {icon: 'fa-map-marked-alt', label: 'Mapa Isla'}, {icon: 'fa-heart', label: 'Favoritos'}];
+
+            menuContainer.innerHTML = menu.map(item => `
+                <div class="flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest text-slate-400 hover:bg-slate-50 cursor-pointer">
+                    <i class="fas ${item.icon} text-lg"></i> ${item.label}
+                </div>
+            `).join('');
+        };
+
+        window.signOut = function() {
+            location.reload();
+        };
+
+        // --- INICIALIZACIÓN ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const authForm = document.getElementById('auth-form');
+            if (authForm) {
+                authForm.onsubmit = (e) => {
+                    e.preventDefault();
+                    window.showLoader(true);
+                    setTimeout(() => {
+                        const name = document.getElementById('auth-name').value;
+                        window.completeLogin(name || "Visitante");
+                    }, 1500);
+                };
+            }
+        });
+    </script>
+</body>
+</html>

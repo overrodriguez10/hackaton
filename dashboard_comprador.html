@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turista | TUWAA</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">TUWAA <span
+                    style="font-size: 0.8rem; color: #666; font-weight: 400;">Turista</span></a>
+            <div class="nav-links">
+                <a href="#" onclick="logoutUser()">Cerrar Sesión</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero" style="height: 50vh; min-height: 300px;">
+        <div class="container hero-content">
+            <h1>Explora Tierra Bomba</h1>
+            <p>Encuentra las mejores experiencias ofrecidas por la comunidad.</p>
+
+            <div
+                style="background: white; padding: 1rem; border-radius: var(--radius-lg); display: flex; gap: 1rem; margin-top: 2rem;">
+                <input type="text" id="searchInput" placeholder="¿Qué buscas hoy?"
+                    style="border: 1px solid #ddd; padding: 0.75rem; width: 100%; border-radius: var(--radius-md);">
+                <button onclick="searchServices()" class="btn btn-primary">Buscar</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container section">
+        <div class="section-header">
+            <h2>Servicios Disponibles</h2>
+            <p>Conecta y reserva directamente</p>
+        </div>
+
+        <div id="services-grid" class="grid-3">
+            <!-- Services injected here -->
+            <p style="grid-column: 1/-1; text-align: center;">Cargando experiencias...</p>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/buyer.js"></script>
+</body>
+
+</html>
